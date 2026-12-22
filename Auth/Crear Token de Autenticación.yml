@@ -1,0 +1,40 @@
+info:
+  name: "Crear Token de Autenticación "
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: https://restful-booker.herokuapp.com/auth
+  body:
+    type: json
+    data: |-
+      {
+        "username": "admin",
+        "password": "password123"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("token", res.body.token);
+    - type: tests
+      code: |-
+        test("Status code igual a 200 OK", function() {
+          expect(res.status).to.equal(200);
+        });
+
+
+        test("El response devuelve un token válido", function() {
+          expect(res.body).to.have.property("token");
+          expect(res.body.token).to.not.be.empty;
+          expect(res.body.token).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

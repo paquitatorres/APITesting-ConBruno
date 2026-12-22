@@ -1,0 +1,8 @@
+name: Restful-Booker
+variables:
+  - name: token
+    value: a58ec9aeee5fd33
+  - name: booking_id
+    value:
+      type: number
+      data: "992"

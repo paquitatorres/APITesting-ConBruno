@@ -1,0 +1,42 @@
+info:
+  name: Crear Reserva
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: https://restful-booker.herokuapp.com/booking
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+          "firstname": "Lujan",
+          "lastname": "Torres",
+          "totalprice": 1500,
+          "depositpaid": true,
+          "bookingdates": {
+              "checkin": "2026-09-29",
+              "checkout": "2026-10-10"
+          },
+          "additionalneeds": "Breakfast Vegetarian"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("booking_id", res.body.bookingid);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept

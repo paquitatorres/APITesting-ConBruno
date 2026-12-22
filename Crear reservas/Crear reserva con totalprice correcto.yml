@@ -1,0 +1,47 @@
+info:
+  name: Crear reserva con totalprice correcto
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: https://restful-booker.herokuapp.com/booking
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Jim",
+        "lastname": "Brown",
+        "totalprice": "239",
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2018-01-01",
+          "checkout": "2019-01-01"
+        },
+        "additionalneeds": "Breakfast"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("La API debería mandar a la base el numero de forma correcta", function() {
+          expect(res.status).to.equal(200);
+            expect(res.body.booking.totalprice).to.equal(239);
+          expect(res.body.booking.totalprice).to.be.a("number");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept

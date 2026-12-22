@@ -1,0 +1,50 @@
+info:
+  name: Update Reserva con token valido
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: https://restful-booker.herokuapp.com/booking/1
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Cookie
+      value: token={{token}}
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Lujan",
+        "lastname": "TorresQA",
+        "totalprice": 111,
+        "depositpaid": true,
+        "bookingdates": {
+          "checkin": "2018-01-01",
+          "checkout": "2019-01-01"
+        },
+        "additionalneeds": "Lunch"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status code igual a 200 OK", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Cambio en el nombre de la reserva a Lujan", function() {
+          expect(res.body.firstname).to.equal("Lujan");             });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept

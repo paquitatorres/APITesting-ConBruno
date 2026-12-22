@@ -1,0 +1,31 @@
+info:
+  name: " Eliminar Reserva"
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: https://restful-booker.herokuapp.com/booking/{{booking_id}}
+  headers:
+    - name: Cookie
+      value: "{{token}}"
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("El borrado fue exitoso", function() {
+          expect(res.status).to.equal(201); 
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,55 @@
+info:
+  name: CRUD de reserva automatizado
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: https://restful-booker.herokuapp.com/
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // CREAR
+        const crear = await bru.runRequest("CRUD Reservas/Crear Reserva");
+        test("1. Creación exitosa (200)", function() {
+          expect(crear.status).to.equal(200);
+          expect(crear.data).to.have.property("bookingid");
+        });
+
+        // LEER
+        const leer = await bru.runRequest("CRUD Reservas/Leer Reserva");
+        test("2. Lectura exitosa y datos correctos", function() {
+          expect(leer.status).to.equal(200);
+
+          expect(leer.data.firstname).to.equal("Lujan"); 
+        });
+
+        // ACTUALIZAR
+        const actualizar = await bru.runRequest("CRUD Reservas/Actualizar Reserva");
+        test("3. Actualización exitosa", function() {
+          expect(actualizar.status).to.equal(200);
+          expect(actualizar.data.firstname).to.equal("Maria"); // Validamos el cambio
+        });
+
+        // ELIMINAR
+        const eliminar = await bru.runRequest("CRUD Reservas/Eliminar Reserva");
+        test("4. Eliminación exitosa (201)", function() {
+          expect(eliminar.status).to.equal(201);
+        });
+
+        // 5. VERIFICAR 
+        const verificar = await bru.runRequest("CRUD Reservas/Leer Reserva");
+        test("5. Verificación: La reserva ya no existe (404)", function() {
+          // Al intentar leer el ID borrado daria 404
+          expect(verificar.status).to.equal(404); 
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

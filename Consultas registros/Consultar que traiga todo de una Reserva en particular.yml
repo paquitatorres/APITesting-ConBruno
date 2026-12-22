@@ -1,0 +1,58 @@
+info:
+  name: Consultar que traiga todo de una Reserva en particular
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: https://restful-booker.herokuapp.com/booking/1
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status code igual a 200 OK", function() {
+          expect(res.status).to.equal(200);
+        }); 
+
+        test("El body debe contener las propiedades principales", function() {
+          expect(res.body).to.have.property("firstname");
+          expect(res.body).to.have.property("lastname");
+          expect(res.body).to.have.property("totalprice");
+          expect(res.body).to.have.property("depositpaid");
+          expect(res.body).to.have.property("bookingdates");
+          expect(res.body).to.have.property("additionalneeds");
+        });
+
+        test("Las propiedades principales deben tener el tipo de dato correcto", function() {
+          expect(res.body.firstname).to.be.a("string");
+          expect(res.body.lastname).to.be.a("string");
+          expect(res.body.totalprice).to.be.a("number");
+          expect(res.body.depositpaid).to.be.a("boolean");
+          expect(res.body.bookingdates).to.be.an("object");
+          expect(res.body.additionalneeds).to.be.a("string");
+        });
+
+        test("El objeto bookingdates debe contener checkin y checkout", function() {
+          expect(res.body.bookingdates).to.have.property("checkin");
+          expect(res.body.bookingdates).to.have.property("checkout");
+        });
+
+        test("Las fechas deben tener el formato YYYY-MM-DD", function() {  const regexFecha = /^\d{4}-\d{2}-\d{2}$/; 
+          
+          expect(res.body.bookingdates.checkin).to.match(regexFecha);
+          expect(res.body.bookingdates.checkout).to.match(regexFecha);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept
